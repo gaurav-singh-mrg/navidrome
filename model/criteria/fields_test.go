@@ -88,4 +88,55 @@ var _ = Describe("fields", func() {
 		})
 
 	})
+
+	Describe("Type", func() {
+		typeOf := func(name string) FieldType {
+			field, ok := LookupField(name)
+			gomega.ExpectWithOffset(1, ok).To(gomega.BeTrue(), name)
+			return field.Type()
+		}
+
+		It("classifies the field types the rule editor renders inputs for", func() {
+			gomega.Expect(typeOf("title")).To(gomega.Equal(FieldTypeString))
+			gomega.Expect(typeOf("playcount")).To(gomega.Equal(FieldTypeNumber))
+			gomega.Expect(typeOf("year")).To(gomega.Equal(FieldTypeNumber))
+			gomega.Expect(typeOf("dateadded")).To(gomega.Equal(FieldTypeDate))
+			gomega.Expect(typeOf("lastplayed")).To(gomega.Equal(FieldTypeDate))
+			gomega.Expect(typeOf("loved")).To(gomega.Equal(FieldTypeBoolean))
+		})
+
+		It("separates the year fields from the date fields that share their prefix", func() {
+			gomega.Expect(typeOf("releaseyear")).To(gomega.Equal(FieldTypeNumber))
+			gomega.Expect(typeOf("releasedate")).To(gomega.Equal(FieldTypeDate))
+		})
+
+		It("reports tags registered as numeric as numbers", func() {
+			AddNumericTags([]string{"testnumerictag"})
+
+			gomega.Expect(typeOf("testnumerictag")).To(gomega.Equal(FieldTypeNumber))
+		})
+
+		It("defaults plain tags to string", func() {
+			AddTagNames([]string{"testplaintag"})
+
+			gomega.Expect(typeOf("testplaintag")).To(gomega.Equal(FieldTypeString))
+		})
+	})
+
+	Describe("SupportsMissing", func() {
+		supportsMissing := func(name string) bool {
+			field, ok := LookupField(name)
+			gomega.ExpectWithOffset(1, ok).To(gomega.BeTrue(), name)
+			return field.SupportsMissing()
+		}
+
+		It("is true for nullable columns and for tags, false for plain columns", func() {
+			AddTagNames([]string{"testmissingtag"})
+
+			gomega.Expect(supportsMissing("lyrics")).To(gomega.BeTrue())
+			gomega.Expect(supportsMissing("testmissingtag")).To(gomega.BeTrue())
+			gomega.Expect(supportsMissing("title")).To(gomega.BeFalse())
+			gomega.Expect(supportsMissing("playcount")).To(gomega.BeFalse())
+		})
+	})
 })
