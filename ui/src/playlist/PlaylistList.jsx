@@ -156,7 +156,7 @@ export const PlaylistLove = ({ record, className }) => (
 )
 PlaylistLove.defaultProps = { source: 'starred', sortable: false }
 
-const PlaylistList = (props) => {
+const PlaylistList = ({ actions = <PlaylistListActions />, ...props }) => {
   const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
   const isDesktop = useMediaQuery((theme) => theme.breakpoints.up('md'))
   useResourceRefresh('playlist')
@@ -193,7 +193,7 @@ const PlaylistList = (props) => {
       exporter={false}
       sort={{ field: 'name', order: 'ASC' }}
       filters={<PlaylistFilter />}
-      actions={<PlaylistListActions />}
+      actions={actions}
       bulkActionButtons={!isXsmall && <PlaylistListBulkActions />}
       infinite
     >

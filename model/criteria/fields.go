@@ -109,6 +109,62 @@ var fieldMap = map[string]FieldInfo{
 	"random": {},
 }
 
+// FieldType is a coarse classification of a field, for clients that build rule
+// editors: it selects the input widget and the operators that make sense.
+type FieldType string
+
+const (
+	FieldTypeString  FieldType = "string"
+	FieldTypeNumber  FieldType = "number"
+	FieldTypeDate    FieldType = "date"
+	FieldTypeBoolean FieldType = "boolean"
+)
+
+// dateFields and numberFields list the column fields whose type isn't already
+// implied by FieldInfo. Everything else — including tags and roles, unless
+// registered via AddNumericTags — is a string.
+var dateFields = map[string]bool{
+	"date": true, "originaldate": true, "releasedate": true,
+	"dateadded": true, "datemodified": true,
+	"dateloved": true, "lastplayed": true, "daterated": true,
+	"albumdateadded": true, "albumdatemodified": true, "albumdateloved": true,
+	"albumdaterated": true, "albumlastplayed": true,
+	"artistdateloved": true, "artistdaterated": true, "artistlastplayed": true,
+}
+
+var numberFields = map[string]bool{
+	"tracknumber": true, "discnumber": true, "channels": true,
+	"year": true, "originalyear": true, "releaseyear": true,
+	"size": true, "duration": true, "bitrate": true, "samplerate": true,
+	"playcount": true, "rating": true,
+	"albumrating": true, "albumplaycount": true, "albumduration": true,
+	"albumsongcount": true, "albumsize": true,
+	"artistrating": true, "artistplaycount": true,
+	"library_id": true,
+}
+
+// Type returns the field's coarse type. Requires a FieldInfo obtained from
+// LookupField, which populates the canonical name.
+func (f FieldInfo) Type() FieldType {
+	switch {
+	case f.Boolean:
+		return FieldTypeBoolean
+	case dateFields[f.name]:
+		return FieldTypeDate
+	case f.Numeric || numberFields[f.name]:
+		return FieldTypeNumber
+	default:
+		return FieldTypeString
+	}
+}
+
+// SupportsMissing reports whether the isMissing/isPresent operators apply to
+// this field. Tags and roles live in the tags JSON and are always checkable;
+// column fields only when they can be NULL.
+func (f FieldInfo) SupportsMissing() bool {
+	return f.Nullable || f.IsTag || f.IsRole
+}
+
 // AllFieldNames returns the names of all registered criteria fields.
 func AllFieldNames() []string {
 	names := make([]string, 0, len(fieldMap))

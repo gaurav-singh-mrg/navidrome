@@ -44,6 +44,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    // Scoped to src/ so vitest does not try to run the Playwright specs in e2e/.
+    include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     setupFiles: './src/setupTests.js',
     css: true,
     reporters: ['verbose'],
