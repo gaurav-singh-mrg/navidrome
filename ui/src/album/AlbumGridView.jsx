@@ -23,6 +23,7 @@ import { DraggableTypes } from '../consts'
 import clsx from 'clsx'
 import { AlbumDatesField } from './AlbumDatesField.jsx'
 import { Artwork } from '../common/Artwork'
+import { getColsForWidth } from './utils'
 
 const useStyles = makeStyles(
   (theme) => ({
@@ -111,14 +112,6 @@ const useCoverStyles = makeStyles({
     transition: 'opacity 0.3s ease-in-out',
   },
 })
-
-const getColsForWidth = (width) => {
-  if (width === 'xs') return 2
-  if (width === 'sm') return 3
-  if (width === 'md') return 4
-  if (width === 'lg') return 6
-  return 9
-}
 
 const Cover = withContentRect('bounds')(({
   record,

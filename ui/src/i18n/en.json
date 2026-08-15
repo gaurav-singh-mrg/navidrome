@@ -621,6 +621,7 @@
         "theme": "Theme",
         "language": "Language",
         "defaultView": "Default View",
+        "infiniteScroll": "Load lists while scrolling",
         "desktop_notifications": "Desktop Notifications",
         "lastfmNotConfigured": "Last.fm API-Key is not configured",
         "lastfmScrobbling": "Scrobble to Last.fm",

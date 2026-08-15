@@ -23,6 +23,7 @@ import {
   Pagination,
   Title,
   useAlbumsPerPage,
+  useInfiniteScrollEnabled,
   useResourceRefresh,
   useScrollRestoration,
   useSetToggleableFields,
@@ -32,6 +33,7 @@ import AlbumTableView from './AlbumTableView'
 import AlbumGridView from './AlbumGridView'
 import { useRollChanged } from './useRollChanged'
 import albumLists from './albumLists'
+import { getColsForWidth } from './utils'
 import {
   getStoredDefaultView,
   isResourceDefaultView,
@@ -43,9 +45,11 @@ import { humanize } from 'inflection'
 import { makeStyles } from '@material-ui/core/styles'
 
 // Waits for rows: restoring into an unrendered list leaves the page too short to hold the offset.
+// Infinite scroll restores from inside <InfiniteScroll>, once the pages it refetched are in.
 const ScrollRestorer = ({ children, ...rest }) => {
   const { loaded, total } = useListContext()
-  useScrollRestoration(loaded && total > 0)
+  const infiniteEnabled = useInfiniteScrollEnabled()
+  useScrollRestoration(!infiniteEnabled && loaded && total > 0)
   return cloneElement(children, rest)
 }
 
@@ -259,6 +263,8 @@ const AlbumList = (props) => {
         actions={<AlbumListActions />}
         filters={<AlbumFilter />}
         perPage={perPage}
+        infinite
+        itemsPerRow={albumView.grid ? getColsForWidth(width) : 1}
         pagination={
           <AlbumListPagination
             rowsPerPageOptions={perPageOptions}
