@@ -44,3 +44,4 @@ go.work*
 
 # Temp benchmark files
 zz_*_test.go
+artwork/*
