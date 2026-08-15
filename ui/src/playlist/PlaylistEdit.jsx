@@ -12,6 +12,7 @@ import {
   SelectInput,
 } from 'react-admin'
 import { isWritable, Title } from '../common'
+import SmartPlaylistEditor from './SmartPlaylistEditor'
 
 const SyncFragment = ({ formData, variant, ...rest }) => {
   return (
@@ -59,6 +60,9 @@ const PlaylistEditForm = (props) => {
         <TextField source="ownerName" />
       )}
       <BooleanInput source="public" disabled={!isWritable(record.ownerId)} />
+      {/* Rules are only editable on playlists that already have them: turning a
+          regular playlist into a smart one (or back) is not supported yet. */}
+      {record.rules && <SmartPlaylistEditor source="rules" />}
       <FormDataConsumer>
         {(formDataProps) => <SyncFragment {...formDataProps} />}
       </FormDataConsumer>
@@ -66,6 +70,10 @@ const PlaylistEditForm = (props) => {
   )
 }
 
+// Saving returns to the general Playlists list, react-admin's default for this
+// resource. Redirecting smart playlists back to /smartplaylist would mean
+// turning off undoable mode on <Edit> to get an onSuccess callback, which costs
+// the undo toast on every playlist edit — not worth it for a redirect target.
 const PlaylistEdit = (props) => (
   <Edit title={<PlaylistTitle />} actions={false} {...props}>
     <PlaylistEditForm {...props} />

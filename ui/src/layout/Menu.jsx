@@ -5,7 +5,9 @@ import clsx from 'clsx'
 import { useTranslate, MenuItemLink, getResources } from 'react-admin'
 import ViewListIcon from '@material-ui/icons/ViewList'
 import AlbumIcon from '@material-ui/icons/Album'
+import TuneIcon from '@material-ui/icons/Tune'
 import SubMenu from './SubMenu'
+import { SMART_PLAYLIST_PATH } from '../playlist/SmartPlaylistList'
 import { humanize, pluralize } from 'inflection'
 import albumLists from '../album/albumLists'
 import PlaylistsSubMenu from './PlaylistsSubMenu'
@@ -139,6 +141,15 @@ const Menu = ({ dense = false }) => {
       ) : (
         resources.filter(subItems('playlist')).map(renderResourceMenuItemLink)
       )}
+      <MenuItemLink
+        to={SMART_PLAYLIST_PATH}
+        activeClassName={classes.active}
+        primaryText={translate('menu.smartPlaylists')}
+        leftIcon={<TuneIcon />}
+        sidebarIsOpen={open}
+        dense={dense}
+        exact
+      />
     </div>
   )
 }
