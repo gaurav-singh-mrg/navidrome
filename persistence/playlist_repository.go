@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	. "github.com/Masterminds/squirrel"
@@ -68,7 +69,16 @@ func playlistFilter(_ string, value any) Sqlizer {
 	}
 }
 
-func smartPlaylistFilter(string, any) Sqlizer {
+// smartPlaylistFilter selects smart playlists on `smart=true` and regular ones on
+// anything else. Filter values arrive from the REST layer as strings.
+func smartPlaylistFilter(_ string, value any) Sqlizer {
+	v, _ := value.(string)
+	if strings.EqualFold(v, "true") {
+		return And{
+			NotEq{"rules": ""},
+			NotEq{"rules": nil},
+		}
+	}
 	return Or{
 		Eq{"rules": ""},
 		Eq{"rules": nil},

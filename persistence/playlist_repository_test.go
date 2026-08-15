@@ -7,6 +7,7 @@ import (
 	"github.com/deluan/rest"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
+	"github.com/navidrome/navidrome/model/criteria"
 	"github.com/navidrome/navidrome/model/request"
 	"github.com/navidrome/navidrome/utils/slice"
 	. "github.com/onsi/ginkgo/v2"
@@ -316,6 +317,46 @@ var _ = Describe("PlaylistRepository", func() {
 			Expect(err).To(BeNil())
 			Expect(all[0].ID).To(Equal(plsBest.ID))
 			Expect(all[1].ID).To(Equal(plsCool.ID))
+		})
+	})
+
+	Describe("smart filter", func() {
+		var smartID string
+
+		BeforeEach(func() {
+			smart := model.Playlist{
+				Name:    "Smart",
+				OwnerID: "userid",
+				Rules: &criteria.Criteria{
+					Expression: criteria.All{criteria.Is{"loved": true}},
+				},
+			}
+			Expect(repo.Put(&smart)).To(Succeed())
+			smartID = smart.ID
+		})
+
+		AfterEach(func() {
+			Expect(repo.Delete(smartID)).To(Succeed())
+		})
+
+		// The `smart` filter is registered for the REST layer, so it is exercised
+		// through ReadAll rather than GetAll.
+		names := func(smart string) []string {
+			res, err := repo.(rest.Repository).ReadAll(rest.QueryOptions{
+				Filters: map[string]any{"smart": smart},
+			})
+			Expect(err).ToNot(HaveOccurred())
+			return slice.Map(res.(model.Playlists), func(p model.Playlist) string { return p.Name })
+		}
+
+		It("returns only smart playlists when smart is true", func() {
+			Expect(names("true")).To(ConsistOf("Smart"))
+		})
+
+		It("excludes smart playlists when smart is false", func() {
+			// Other specs in this suite add playlists, so assert on the split
+			// rather than on an exact set.
+			Expect(names("false")).To(And(ContainElements("Best", "Cool"), Not(ContainElement("Smart"))))
 		})
 	})
 
