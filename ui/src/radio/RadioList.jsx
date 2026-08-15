@@ -153,6 +153,7 @@ const RadioList = ({ permissions, ...props }) => {
       hasCreate={isAdmin}
       actions={<RadioListActions isAdmin={isAdmin} />}
       filters={<RadioFilter />}
+      infinite
       perPage={getStoredPerPage(
         'radio',
         defaultRowsPerPageOptions,

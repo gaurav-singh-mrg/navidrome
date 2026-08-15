@@ -217,6 +217,7 @@ const SongList = (props) => {
         bulkActionButtons={<SongBulkActions />}
         actions={<SongListActions />}
         filters={<SongFilter />}
+        infinite
         perPage={getStoredPerPage(
           'song',
           defaultRowsPerPageOptions,

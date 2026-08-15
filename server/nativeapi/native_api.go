@@ -83,6 +83,7 @@ func (api *Router) routes() http.Handler {
 		api.addPlaylistTrackRoute(r)
 		api.addSongPlaylistsRoute(r)
 		api.addQueueRoute(r)
+		api.addPreferencesRoute(r)
 		api.addMissingFilesRoute(r)
 		api.addKeepAliveRoute(r)
 		api.addInsightsRoute(r)
@@ -190,6 +191,13 @@ func (api *Router) addQueueRoute(r chi.Router) {
 		r.Post("/", saveQueue(api.ds))
 		r.Put("/", updateQueue(api.ds))
 		r.Delete("/", clearQueue(api.ds))
+	})
+}
+
+func (api *Router) addPreferencesRoute(r chi.Router) {
+	r.Route("/preferences", func(r chi.Router) {
+		r.Get("/", getPreferences(api.ds))
+		r.Put("/", setPreferences(api.ds))
 	})
 }
 

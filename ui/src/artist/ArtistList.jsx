@@ -216,6 +216,7 @@ const ArtistList = (props) => {
         filters={<ArtistFilter />}
         filterDefaultValues={{ role: 'albumartist' }}
         actions={<ArtistListActions />}
+        infinite
       >
         <ArtistListView {...props} />
       </List>
